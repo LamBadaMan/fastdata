@@ -26,6 +26,7 @@ AGSI = [  # newest first, as GIE sends them
         "code": "DE",
         "url": "DE",
         "gasDayStart": "2024-01-03",
+        "gasDayEnd": "2024-01-04",
         "gasInStorage": "-",
         "consumption": "",
         "injection": "0.5",
@@ -39,6 +40,7 @@ AGSI = [  # newest first, as GIE sends them
         "code": "DE",
         "url": "DE",
         "gasDayStart": "2024-01-02",
+        "gasDayEnd": "2024-01-03",
         "gasInStorage": "200.5",
         "consumption": "",
         "injection": "-",
@@ -82,6 +84,7 @@ def test_agsi_records_become_a_typed_daily_series():
     df = parse_records(AGSI)
     assert df.columns == [
         "gasDayStart",
+        "gasDayEnd",
         "gasInStorage",
         "consumption",
         "injection",
@@ -90,6 +93,7 @@ def test_agsi_records_become_a_typed_daily_series():
         "updatedAt",
     ]
     assert df.schema["gasDayStart"] == pl.Date
+    assert df.schema["gasDayEnd"] == pl.Date
     assert df.schema["gasInStorage"] == pl.Float64
     assert df.schema["updatedAt"] == pl.Datetime("us")
     assert df["gasDayStart"].to_list() == [date(2024, 1, 1), date(2024, 1, 2)]  # "N" dropped

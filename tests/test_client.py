@@ -154,9 +154,10 @@ def test_bql_result_with_typed_frames(fd, fake):
 
 def test_failed_bql_is_empty_with_errors_and_a_warning(fd, fake):
     fake.messages = bql_message(exceptions=[{"message": "Unable to parse"}])
-    with pytest.warns(FastDataWarning, match="Unable to parse"):
+    with pytest.warns(FastDataWarning, match="Unable to parse") as caught:
         result = fd.bql("get(")
     assert len(result) == 0 and result.errors == ["Unable to parse"]
+    assert len([w for w in caught if issubclass(w.category, FastDataWarning)]) == 1  # not twice
 
 
 # -- errors ---------------------------------------------------------------------------

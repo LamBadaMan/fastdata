@@ -1,7 +1,8 @@
 """GIE (AGSI gas storage and ALSI LNG transparency platforms) -> polars DataFrames.
 
 Uses gie-py's raw client (plain JSON records) and does the cleaning here, instead of in pandas:
-- one row per gas day, sorted by gasDayStart (Date); updatedAt is a Datetime
+- one row per gas day, sorted by gasDayStart; gasDayStart and gasDayEnd are Dates,
+  updatedAt is a Datetime
 - rows with status "N" (no data) are dropped
 - text, url, code and info columns are dropped; ALSI's inventory and dtmi keep their LNG value
 - numbers arrive as text; columns that are numeric become Float64, with "-" and "" as null
@@ -87,11 +88,13 @@ def parse_records(records: list[dict[str, Any]]) -> pl.DataFrame:
             row[key] = value
         rows.append(row)
 
-    names = list(dict.fromkeys(["gasDayStart", *(k for row in rows for k in row)]))
+    found = list(dict.fromkeys(k for row in rows for k in row))
+    lead = ["gasDayStart"] + (["gasDayEnd"] if "gasDayEnd" in found else [])
+    names = list(dict.fromkeys([*lead, *found]))
     columns = []
     for name in names:
         values = [row.get(name) for row in rows]
-        if name == "gasDayStart":
+        if name in ("gasDayStart", "gasDayEnd"):
             series = pl.Series(name, values, dtype=pl.String).str.to_date(strict=False)
         elif name == "updatedAt":
             series = pl.Series(name, values, dtype=pl.String).str.to_datetime(strict=False)

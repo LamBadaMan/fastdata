@@ -34,8 +34,13 @@ with FastData() as fd:
     fd.bdp("IBM US Equity", "CRNCY_ADJ_PX_LAST", overrides={"EQY_FUND_CRNCY": "EUR"})
 
     # time series: one row per security and date
-    fd.bdh("AAPL US Equity", "PX_LAST", start_date=date(2024, 1, 1), end_date="2024-12-31",
-           options={"periodicitySelection": "MONTHLY"})
+    fd.bdh(
+        "AAPL US Equity",
+        "PX_LAST",
+        start_date=date(2024, 1, 1),
+        end_date="2024-12-31",
+        options={"periodicitySelection": "MONTHLY"},
+    )
 
     # bulk data: one row per bulk row
     fd.bds("IBM US Equity", "DVD_HIST_ALL")
@@ -55,9 +60,9 @@ with FastData() as fd:
     # GIE gas storage and LNG
     fd.gas_country("DE", "2024-01-01", "2024-03-31")
     fd.lng_terminal("zeebrugge", "2024-01-01", "2024-03-31")
-    fd.gie_targets("gas_storage")   # valid targets for a dataset
+    fd.gie_targets("gas_storage")  # valid targets for a dataset
 
-    fd.health()                     # is the server connected to Bloomberg and GIE?
+    fd.health()  # is the server connected to Bloomberg and GIE?
 ```
 
 ### Warnings and errors

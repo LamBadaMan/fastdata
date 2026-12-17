@@ -297,11 +297,8 @@ class FastData:
             frames = [pl.read_ipc_stream(base64.b64decode(f)) for f in body["frames"]]
         else:
             frames = [pl.DataFrame(f) for f in body["frames"]]
-        result = BqlResult(frames, list(body.get("names", [])), list(body.get("errors", [])))
-        if self.warn:
-            for message in result.errors:
-                warnings.warn(f"BQL: {message}", FastDataWarning, stacklevel=2)
-        return result
+        # Errors are in result.errors; the server's warnings header already reported them.
+        return BqlResult(frames, list(body.get("names", [])), list(body.get("errors", [])))
 
     # -- GIE ------------------------------------------------------------------------
 
