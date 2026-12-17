@@ -80,3 +80,9 @@ build/
 # env #
 ########
 .env
+# fastdata #
+############
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+recordings/

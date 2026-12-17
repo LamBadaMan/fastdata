@@ -1,0 +1,67 @@
+[project]
+name = "fastdata"
+version = "2.0.0.dev0"
+description = "REST API for Bloomberg and GIE data, returning polars DataFrames."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "polars>=1.7",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "gie-py",
+    "requests",
+    # Windows only: the server runs there next to the Terminal. Everything except
+    # app/bloomberg/session.py works without blpapi, so tests run on the Mac.
+    "blpapi>=3.24; sys_platform == 'win32'",
+    # Windows only: polars' compatibility build, which polars then prefers. The VM runs x64
+    # Python under emulation on ARM, where the default build may lack CPU instructions.
+    "polars[rtcompat]>=1.7; sys_platform == 'win32'",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "httpx2>=2.18",
+    "ruff>=0.6",
+]
+# The client (client/) for the end-to-end tests. A separate group, so `pip install --group dev`
+# keeps working for people without uv (they install the client with `pip install -e ./client`).
+client = ["fastdata-client"]
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+# blpapi is not on PyPI; uv takes it from Bloomberg's own index.
+[[tool.uv.index]]
+name = "blpapi"
+url = "https://blpapi.bloomberg.com/repository/releases/python/simple/"
+explicit = true
+
+[tool.uv.sources]
+blpapi = { index = "blpapi" }
+fastdata-client = { workspace = true }
+
+[tool.uv]
+default-groups = ["dev", "client"]
+
+[tool.uv.workspace]
+members = ["client"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["tests/*.ipynb"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["live: needs a logged-in Bloomberg Terminal (run in the VM)"]
+addopts = "-m 'not live'"
