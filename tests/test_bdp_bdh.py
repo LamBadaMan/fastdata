@@ -204,3 +204,24 @@ def test_bdh_invalid_security_gives_no_rows(bq, fake, caplog):
 def test_bdh_rejects_reversed_dates(bq):
     with pytest.raises(ValueError, match="after"):
         bq.bdh("IBM US Equity", "PX_LAST", "20240105", "20240101")
+
+
+def test_bdp_warns_when_a_security_gets_no_data_at_all(bq, fake, caplog):
+    # As recorded live: an unknown ticker comes back with empty fieldData and no securityError.
+    fake.messages = refdata(
+        sec(
+            "XXXX Equity",
+            {},
+            exceptions=[
+                {
+                    "fieldId": "NOT_A_FIELD",
+                    "errorInfo": error_info("Field not valid", "BAD_FLD", "INVALID_FIELD"),
+                }
+            ],
+        ),
+        sec("IBM US Equity", {"PX_LAST": 267.77}),  # NXT_CALL_DT missing: normal, no warning
+    )
+    with caplog.at_level(logging.WARNING, logger="fastdata.bloomberg"):
+        bq.bdp(["XXXX Equity", "IBM US Equity"], ["PX_LAST", "NXT_CALL_DT", "NOT_A_FIELD"])
+    assert "XXXX Equity: no data for PX_LAST, NXT_CALL_DT (unknown security?)" in caplog.text
+    assert "IBM US Equity: no data" not in caplog.text

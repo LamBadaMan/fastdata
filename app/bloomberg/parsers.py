@@ -126,6 +126,7 @@ def parse_bdp(messages: list[Message], securities: list[str], fields: list[str])
     """ReferenceDataResponse -> one row per security: security, <fields...>."""
     lookup = _field_lookup(fields)
     rows: dict[str, dict[str, Any]] = {}
+    explained: dict[str, set[str]] = {}  # fields Bloomberg gave a reason for, per security
     problems: list[str] = []
 
     for message in messages:
@@ -134,12 +135,24 @@ def parse_bdp(messages: list[Message], securities: list[str], fields: list[str])
         for sec in _as_list(data.get("securityData")):
             name = sec.get("security")
             values = rows.setdefault(name, {})
+            reasons = explained.setdefault(name, set())
             if not _security_problems(sec, name, problems):
+                reasons.update(f.upper() for f in fields)
                 continue
+            reasons.update(
+                str(e.get("fieldId", "")).upper() for e in _as_list(sec.get("fieldExceptions"))
+            )
             for key, value in (sec.get("fieldData") or {}).items():
                 field = lookup.get(key.upper())
                 if field is not None:
                     values[field] = value
+
+    # Bloomberg answers an unknown ticker with empty fieldData and no securityError. Fields
+    # without a value are normal (they may not apply), but no value at all usually is a typo.
+    for name, values in rows.items():
+        unexplained = [f for f in fields if f.upper() not in explained[name]]
+        if unexplained and all(values.get(f) is None for f in unexplained):
+            problems.append(f"{name}: no data for {', '.join(unexplained)} (unknown security?)")
 
     _warn("bdp", problems)
     order = _ordered(rows, securities)

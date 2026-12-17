@@ -143,3 +143,11 @@ def test_bfld_search_error_raises(bq, fake):
     fake.messages = fields_response(error=error_info("Bad search", "BAD_ARGS", ""))
     with pytest.raises(BloombergError, match="Bad search"):
         bq.bfld("x")
+
+
+def test_bfld_merges_answers_split_over_several_messages(bq, fake):
+    # Live, a search for "last price" came back in 10 messages.
+    fake.messages = fields_response(field_item("PR005", "PX_LAST", "Last Price")) + fields_response(
+        field_item("RQ005", "LAST_PRICE", "Last Trade/Last Price")
+    )
+    assert bq.bfld("last price")["mnemonic"].to_list() == ["PX_LAST", "LAST_PRICE"]

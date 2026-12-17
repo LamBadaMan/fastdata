@@ -129,7 +129,9 @@ client/fastdata_client/   # done: client.py (FastData), bql.py (BqlResult), erro
 6. **Client:** `FastData`, `FASTDATA_URL`, `health()`, clear errors; README. *Done; tested end to end against the server app and over real HTTP on the Mac.*
    - Same functions as the server, plus `gie()`, one method per GIE dataset and `gie_targets()`.
    - Server warnings become `FastDataWarning`; server errors become exceptions with the same names.
-7. **First live run in the VM.**
+7. **First live run in the VM.** *Done on 2026-12-17: every function returned correct, typed data from the Terminal and GIE, from the Mac over Tailscale.*
+   - Fixes from the run: polars under x64 emulation (`POLARS_SKIP_CPU_CHECK`), GIE `gasDayEnd` as a date, one BQL warning instead of two, a warning for securities with no data at all, and `BQL_APP_NAME=EXCEL` (as polars-bloomberg) so Bloomberg accepts BQL.
+   - The recordings stay local (Bloomberg data, ignored by git). `tests/test_recordings.py` replays them where they exist. The committed tests keep hand-written data, which matches the recorded structure.
    - Get the code into the VM and run `scripts\install.ps1`.
    - Start `fastdata.cmd` with `RECORD_DIR` set in `.env`.
    - Run the live tests and record real responses.
