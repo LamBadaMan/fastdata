@@ -119,3 +119,26 @@ def test_record_mode_saves_request_answer_and_error(session_module, tmp_path):
 def test_message_wrapped_in_its_type_name_is_unwrapped(session_module):
     message = Message("ReferenceDataResponse", {"ReferenceDataResponse": {"securityData": []}})
     assert session_module.message_to_py(message) == {"securityData": []}
+
+
+BQL_SPEC = RequestSpec(
+    "//blp/bqlsvc",
+    "sendQuery",
+    {"expression": "get(px_last) for(['IBM US Equity'])"},
+    {"clientContext": {"appName": "EXCEL"}},
+)
+
+
+def test_optional_elements_are_set(session):
+    answer((RESPONSE, []))
+    session.send(BQL_SPEC)
+    (request,) = Session.created[0].sent
+    assert request.element.to_plain() == BQL_SPEC.payload | BQL_SPEC.optional
+
+
+def test_optional_elements_the_request_lacks_are_skipped(session):
+    fake_blpapi.Element.missing = {"clientContext"}
+    answer((RESPONSE, []))
+    session.send(BQL_SPEC)  # no error
+    (request,) = Session.created[0].sent
+    assert request.element.to_plain() == BQL_SPEC.payload

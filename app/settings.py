@@ -14,6 +14,9 @@ class Settings(BaseSettings):
     blp_timeout_ms: int = 32_000  # longest wait for the next Bloomberg event; 0 waits forever
     record_dir: Path | None = None  # set to save every Bloomberg request and answer as JSON
     gie_key: str | None = None
+    # Application name sent with BQL requests. "EXCEL", as polars-bloomberg does, makes
+    # Bloomberg accept BQL through the API for accounts with BQL in Excel. Empty: no name.
+    bql_app_name: str = "EXCEL"
 
 
 @lru_cache

@@ -13,8 +13,14 @@ class Name(str):
     pass
 
 
+class NotFoundException(Exception):
+    pass
+
+
 class Element:
     """Request side: records what session._fill writes."""
+
+    missing: set[str] = set()  # element names this fake request schema does not have
 
     def __init__(self):
         self.children: dict[str, Element] = {}
@@ -23,6 +29,8 @@ class Element:
         self.value = None
 
     def getElement(self, name):
+        if name in Element.missing:
+            raise NotFoundException(name)
         return self.children.setdefault(name, Element())
 
     def appendValue(self, value):
@@ -164,7 +172,15 @@ class Session:
 
 def module():
     m = types.ModuleType("blpapi")
-    for name in ("Session", "SessionOptions", "EventQueue", "Service", "Message", "Element"):
+    for name in (
+        "Session",
+        "SessionOptions",
+        "EventQueue",
+        "Service",
+        "Message",
+        "Element",
+        "NotFoundException",
+    ):
         setattr(m, name, globals()[name])
     m.Event = types.SimpleNamespace(
         TIMEOUT=TIMEOUT,
@@ -176,4 +192,5 @@ def module():
     m.DataType = types.SimpleNamespace(CHOICE=16)
     Session.created, Session.start_ok, Session.script = [], True, []
     Session.drop_on_send = False
+    Element.missing = set()
     return m

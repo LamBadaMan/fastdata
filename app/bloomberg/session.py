@@ -116,6 +116,7 @@ class BloombergSession:
         session, service = self._service(spec.service)
         request = service.createRequest(spec.operation)
         _fill(request.asElement(), spec.payload)
+        _fill_optional(request.asElement(), spec.optional)
 
         queue = blpapi.EventQueue()
         cid = session.sendRequest(request, eventQueue=queue)
@@ -175,6 +176,15 @@ class BloombergSession:
 
 
 # -- blpapi elements <-> plain Python ---------------------------------------------------
+
+
+def _fill_optional(element: blpapi.Element, data: dict[str, Any]) -> None:
+    """Like _fill, per top-level element, but skip elements this request does not have."""
+    for key, value in data.items():
+        try:
+            _fill(element, {key: value})
+        except blpapi.NotFoundException:
+            logger.debug("request has no %r element; sent without it", key)
 
 
 def _fill(element: blpapi.Element, data: dict[str, Any]) -> None:

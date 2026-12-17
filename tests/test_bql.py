@@ -124,3 +124,25 @@ def test_combine_needs_the_key_in_every_item():
 
 def test_combine_of_nothing_is_empty():
     assert BqlResult().combine().is_empty()
+
+
+def test_bql_sends_the_app_name_only_when_set(fake):
+    from app.bloomberg import BQuery
+
+    fake.messages = bql_message()
+    BQuery(fake).bql("get(px_last) for(['IBM US Equity'])")
+    BQuery(fake, bql_app_name="EXCEL").bql("get(px_last) for(['IBM US Equity'])")
+    BQuery(fake, bql_app_name="").bql("get(px_last) for(['IBM US Equity'])")
+    without, excel, empty = fake.requests
+    assert without.optional == {} and empty.optional == {}
+    assert excel.optional == {"clientContext": {"appName": "EXCEL"}}
+    assert excel.payload == {"expression": "get(px_last) for(['IBM US Equity'])"}
+
+
+def test_server_sends_excel_by_default_and_env_can_turn_it_off(monkeypatch):
+    from app.settings import Settings
+
+    monkeypatch.delenv("BQL_APP_NAME", raising=False)
+    assert Settings(_env_file=None).bql_app_name == "EXCEL"
+    monkeypatch.setenv("BQL_APP_NAME", "")
+    assert Settings(_env_file=None).bql_app_name == ""

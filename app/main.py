@@ -49,7 +49,7 @@ async def lifespan(app: FastAPI):
             settings.blp_host, settings.blp_port, settings.blp_timeout_ms, settings.record_dir
         )
         app.state.session = session
-        app.state.bquery = BQuery(session)
+        app.state.bquery = BQuery(session, bql_app_name=settings.bql_app_name)
         try:
             await run_in_threadpool(session.start)
         except BloombergConnectionError as exc:

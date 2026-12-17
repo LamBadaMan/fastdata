@@ -38,6 +38,9 @@ Settings come from environment variables or a `.env` file:
 | `BLP_HOST`, `BLP_PORT` | `localhost`, `8194` | Where the Terminal's API listens |
 | `BLP_TIMEOUT_MS` | `32000` | Longest wait for the next answer from Bloomberg |
 | `RECORD_DIR` | – | Save every Bloomberg request and answer as JSON (for tests) |
+| `BQL_APP_NAME` | `EXCEL` | Application name sent with BQL requests (see below); empty sends none |
+
+**BQL and `BQL_APP_NAME`:** Bloomberg refuses BQL requests through the API with "User not authorized to use BQL" for accounts that only have BQL in Excel, unless the request names Excel as its application. Like polars-bloomberg, fastdata therefore sends `appName = "EXCEL"` with BQL requests by default. Whether that is covered by your Bloomberg agreement is for you to check; set `BQL_APP_NAME=` (empty) in `.env` to turn it off.
 
 The server starts even if the Terminal is not logged in yet; it connects on the first request. `GET /health` shows the state of Bloomberg and GIE.
 

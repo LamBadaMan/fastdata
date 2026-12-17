@@ -40,6 +40,8 @@ class RequestSpec:
     service: str
     operation: str
     payload: dict[str, Any] = field(default_factory=dict)
+    # Set only if this Bloomberg version's request has these elements; skipped otherwise.
+    optional: dict[str, Any] = field(default_factory=dict)
 
 
 class Transport(Protocol):
@@ -58,8 +60,14 @@ def _with_options(payload: dict[str, Any], options: dict | None) -> dict[str, An
 
 
 class BQuery:
-    def __init__(self, transport: Transport):
+    def __init__(self, transport: Transport, *, bql_app_name: str | None = None):
+        """bql_app_name: application name sent with BQL requests (clientContext.appName).
+
+        polars-bloomberg sends "EXCEL": Bloomberg then accepts BQL through the API for accounts
+        that have BQL in Excel. None or "" sends no name.
+        """
         self._transport = transport
+        self._bql_app_name = bql_app_name or None
 
     def bdp(
         self,
@@ -192,5 +200,6 @@ class BQuery:
         """Run a BQL query. Failed queries return an empty result with the messages in .errors."""
         if not isinstance(expression, str) or not expression.strip():
             raise ValueError("expression must be a non-empty BQL string.")
-        spec = RequestSpec(BQLSVC, "sendQuery", {"expression": expression.strip()})
+        optional = {"clientContext": {"appName": self._bql_app_name}} if self._bql_app_name else {}
+        spec = RequestSpec(BQLSVC, "sendQuery", {"expression": expression.strip()}, optional)
         return parse_bql(self._transport.send(spec))
