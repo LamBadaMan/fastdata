@@ -69,7 +69,8 @@ Write-Host "  Python platform: $platform"
 if ($platform -ne "win-amd64") {
     Problem "Python is $platform, not win-amd64. Delete the .venv folder and run this script again."
 }
-$check = "import polars as pl, blpapi; print('polars', pl.__version__, '/ blpapi', blpapi.__version__, '/ sum', pl.DataFrame({'a': [1, 2]})['a'].sum())"
+# Import app first, as the server does: it lets polars load under x64 emulation on ARM.
+$check = "import app, polars as pl, blpapi; print('polars', pl.__version__, '/ blpapi', blpapi.__version__, '/ sum', pl.DataFrame({'a': [1, 2]})['a'].sum())"
 if ((Invoke-Native "uv" @("run", "--frozen", "--no-sync", "python", "-c", $check)) -ne 0) {
     Problem "polars or blpapi does not load (see above)."
 }

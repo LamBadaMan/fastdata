@@ -15,7 +15,6 @@ from typing import Any, Protocol
 
 import polars as pl
 import requests
-
 from gie import GieRawClient
 from gie.agsi_mappings import AGSICompany, AGSICountry, AGSIStorage
 from gie.alsi_mappings import ALSILSO, ALSICountry, ALSITerminal
