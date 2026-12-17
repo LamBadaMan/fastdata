@@ -76,7 +76,7 @@ After changing dependencies in `pyproject.toml`, update the lockfile and the pip
 uv lock
 uv export --frozen --no-default-groups --no-emit-project --no-emit-workspace --emit-index-url -o requirements.txt
 ```
-`blpapi` and polars' compatibility build are only installed on Windows. Tests marked `live` need a logged-in Terminal and run only with `uv run pytest -m live` in the VM. `scripts/check_bbg.py` checks the Bloomberg connection on its own.
+`blpapi` and polars' compatibility build are only installed on Windows. Live tests check a running server with a logged-in Terminal from wherever the client runs: set `FASTDATA_URL` (e.g. `FASTDATA_URL=http://win-tgqdbtcv0op:8000` in `.env`) and run `uv run pytest -m live`. With `RECORD_DIR` set on the server, its recordings can be copied to `recordings/`, where `tests/test_recordings.py` replays them; they contain Bloomberg data and are not committed. `scripts/check_bbg.py` checks the Bloomberg connection on its own.
 
 ## Planned Improvements
 - Add background job handling

@@ -97,13 +97,17 @@ class FastData:
         """Connect to the fastdata server.
 
         url: server address; defaults to FASTDATA_URL from the environment or a .env file.
-        timeout: seconds to wait for an answer (large histories can take a while).
+        timeout: seconds to wait for an answer (large histories can take a while);
+            connecting gives up after at most 10 seconds.
         warn: show the server's warnings as FastDataWarning.
         http: an httpx-compatible client to use instead (e.g. a test client).
         """
         if http is None:
             url = url or _url_from_env()
-            http = httpx.Client(base_url=url, timeout=timeout)
+            # Connecting gives up quickly (VM off, server stopped); answers may take long.
+            http = httpx.Client(
+                base_url=url, timeout=httpx.Timeout(timeout, connect=min(10.0, timeout))
+            )
             self._owns_http = True
         else:
             self._owns_http = False
